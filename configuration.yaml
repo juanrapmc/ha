@@ -1,0 +1,35 @@
+default_config:
+
+lovelace:
+  mode: storage
+  dashboards:
+    kitchen-dashboard:
+      mode: yaml
+      title: Kitchen
+      icon: mdi:countertop
+      show_in_sidebar: true
+      filename: dashboards/kitchen.yaml
+
+input_boolean:
+  doorbell_active:
+    name: "Doorbell Camera Active"
+    initial: true
+
+template:
+  - binary_sensor:
+      - name: "Doorbell Display Active"
+        unique_id: doorbell_display_active
+        state: >
+          {{ is_state('binary_sensor.doorbell_visitor', 'on')
+             and is_state('input_boolean.doorbell_active', 'on') }}
+
+automation:
+  - alias: "Reset Doorbell Active Flag"
+    trigger:
+      - platform: state
+        entity_id: binary_sensor.doorbell_visitor
+        to: "off"
+    action:
+      - service: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.doorbell_active
