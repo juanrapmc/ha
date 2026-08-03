@@ -2,9 +2,22 @@
 
 ## Target Device
 Samsung Tab A9+ (1920×1200), landscape orientation, wall-mounted.
+Use **Fully Kiosk Browser** (Play Store) configured to load the kitchen dashboard URL and keep the screen awake.
 
 ## Dashboard Type
 **Standalone** — accessible at its own URL (`/kitchen-dashboard`), pinned to tablet as a permanent panel.
+
+## Deployment
+These config files must be placed inside your Home Assistant config directory:
+
+```
+<ha-config-dir>/
+├── configuration.yaml        # Merge or replace with this project's
+├── dashboards/
+│   └── kitchen.yaml          # Copy from this project
+```
+
+Easiest method: symlink or copy from this repo into the HA config dir.
 
 ---
 
@@ -81,13 +94,13 @@ Each alert is a `conditional` card — only rendered when its trigger state is a
   - Hallway
   - Office
 
-### 6. Bottom Panel — State Switch
-Uses `custom:state-switch` keyed to `binary_sensor.doorbell_visitor`.
+### 6. Bottom Panel — Conditional Swap
+Uses two native `conditional` cards stacked (no extra dependency).
 
-| State | Shows |
-|-------|-------|
-| `off` (default) | **Transport times** — placeholder for future transit integration |
-| `on` (doorbell pressed) | **Doorbell card** — camera feed + action buttons |
+| Condition | Shows |
+|-----------|-------|
+| `binary_sensor.doorbell_display_active` = `off` (default) | **Transport times** — placeholder for future transit integration |
+| `binary_sensor.doorbell_display_active` = `on` (doorbell pressed) | **Doorbell card** — camera feed + action buttons |
 
 #### Doorbell Card
 - **Camera:** `picture-entity` streaming from `camera.doorbell` (Reolink PoE)
@@ -101,15 +114,47 @@ Uses `custom:state-switch` keyed to `binary_sensor.doorbell_visitor`.
 
 ---
 
-## Dependencies
+## Prerequisites
 
-### HACS Frontend (must be installed via HACS)
-| Component | Purpose |
-|-----------|---------|
-| `mushroom` | Minimal tile cards (light, vacuum, template) |
-| `browser_mod` | Popups, overlays, confirmation dialogs |
-| `layout-card` | Grid/flex layout control |
-| `state-switch` | Toggle between doorbell/transport views |
+### 1. Home Assistant Instance
+A running Home Assistant installation (HAOS, Container, or Supervised) with network access to:
+- Reolink PoE doorbell (for camera + visitor detection)
+- Robot vacuum
+- Smart locks and door sensors
+- Light entities in all rooms
+
+### 2. HACS (Home Assistant Community Store)
+Required to install the custom Lovelace cards below.
+
+**Install HACS** if not already present:
+1. SSH into your HA instance or use the Terminal add-on
+2. Run the install script:
+   ```
+   wget -O - https://get.hacs.xyz | bash -
+   ```
+3. Restart Home Assistant
+4. Go to **Settings → Devices & Services → Add Integration** → search for "HACS"
+5. Complete the setup flow (requires a GitHub account to link)
+
+### 3. Install HACS Frontend Components
+In HACS → **Frontend** → click **+ Explore & Download Repositories**, then search and install each:
+
+| Component | HACS Search | Purpose |
+|-----------|-------------|---------|
+| **Mushroom** | `mushroom` | Minimal tile cards (light, vacuum, template) |
+| **Browser Mod** | `browser mod` | Popups, overlays, confirmation dialogs |
+| **Layout Card** | `layout-card` | Grid/flex layout control |
+After installing all three, do a **hard refresh** (Ctrl+Shift+R) on the tablet browser.
+
+### 4. Browser Mod Registration
+On the target tablet:
+1. Open Home Assistant in the browser (Fully Kiosk Browser recommended for tablets)
+2. Navigate to the kitchen dashboard
+3. The tablet will auto-register with Browser Mod — verify in **Developer Tools → States** by searching for `sensor.browser_mod_*`
+
+---
+
+## Dependencies
 
 ### HA Integrations (core)
 | Integration | Purpose |

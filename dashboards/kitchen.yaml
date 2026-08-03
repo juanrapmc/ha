@@ -134,76 +134,80 @@ views:
                     browser_mod:
                       command: close-popup
 
-      # ── DOORBELL / TRANSPORT SWITCH ───────────────
-      - type: custom:state-switch
-        entity: binary_sensor.doorbell_display_active
-        default: "off"
-        states:
-          "on":
-            type: vertical-stack
-            cards:
-              - type: picture-entity
-                entity: camera.doorbell
-                camera_view: live
-                show_state: false
-              - type: horizontal-stack
-                cards:
-                  - type: custom:mushroom-template-card
-                    primary: Open Door
-                    icon: mdi:door-open
-                    icon_color: green
-                    fill_container: true
-                    tap_action:
-                      action: fire-dom-event
-                      browser_mod:
-                        command: popup
-                        title: Unlock Front Door?
-                        style: |
-                          --popup-min-width: 300px;
-                        content:
-                          type: horizontal-stack
-                          cards:
-                            - type: custom:mushroom-template-card
-                              primary: Yes, Open
-                              secondary: Unlock the door
-                              icon: mdi:check-circle
-                              icon_color: green
-                              tap_action:
-                                action: call-service
-                                service: lock.unlock
-                                target:
-                                  entity_id: lock.front_door
-                            - type: custom:mushroom-template-card
-                              primary: Cancel
-                              icon: mdi:close-circle
-                              icon_color: red
-                              tap_action:
-                                action: fire-dom-event
-                                browser_mod:
-                                  command: close-popup
-                  - type: custom:mushroom-template-card
-                    primary: Lock Door
-                    icon: mdi:lock
-                    fill_container: true
-                    tap_action:
-                      action: call-service
-                      service: lock.lock
-                      target:
-                        entity_id: lock.front_door
-                  - type: custom:mushroom-template-card
-                    primary: Dismiss
-                    icon: mdi:close
-                    icon_color: grey
-                    fill_container: true
-                    tap_action:
-                      action: call-service
-                      service: input_boolean.turn_off
-                      target:
-                        entity_id: input_boolean.doorbell_active
-          "off":
-            type: vertical-stack
-            cards:
-              - type: markdown
-                content: |
-                  ## Transit
-                  *Configure transport integration to show next departures here.*
+      # ── DOORBELL CAMERA (shown when active) ────────
+      - type: conditional
+        conditions:
+          - entity: binary_sensor.doorbell_display_active
+            state: "on"
+        card:
+          type: vertical-stack
+          cards:
+            - type: picture-entity
+              entity: camera.doorbell
+              camera_view: live
+              show_state: false
+            - type: horizontal-stack
+              cards:
+                - type: custom:mushroom-template-card
+                  primary: Open Door
+                  icon: mdi:door-open
+                  icon_color: green
+                  fill_container: true
+                  tap_action:
+                    action: fire-dom-event
+                    browser_mod:
+                      command: popup
+                      title: Unlock Front Door?
+                      style: |
+                        --popup-min-width: 300px;
+                      content:
+                        type: horizontal-stack
+                        cards:
+                          - type: custom:mushroom-template-card
+                            primary: Yes, Open
+                            secondary: Unlock the door
+                            icon: mdi:check-circle
+                            icon_color: green
+                            tap_action:
+                              action: call-service
+                              service: lock.unlock
+                              target:
+                                entity_id: lock.front_door
+                          - type: custom:mushroom-template-card
+                            primary: Cancel
+                            icon: mdi:close-circle
+                            icon_color: red
+                            tap_action:
+                              action: fire-dom-event
+                              browser_mod:
+                                command: close-popup
+                - type: custom:mushroom-template-card
+                  primary: Lock Door
+                  icon: mdi:lock
+                  fill_container: true
+                  tap_action:
+                    action: call-service
+                    service: lock.lock
+                    target:
+                      entity_id: lock.front_door
+                - type: custom:mushroom-template-card
+                  primary: Dismiss
+                  icon: mdi:close
+                  icon_color: grey
+                  fill_container: true
+                  tap_action:
+                    action: call-service
+                    service: input_boolean.turn_off
+                    target:
+                      entity_id: input_boolean.doorbell_active
+
+      # ── TRANSPORT (shown when idle) ────────────────
+      - type: conditional
+        conditions:
+          - entity: binary_sensor.doorbell_display_active
+            state: "off"
+        card:
+          type: markdown
+          content: |
+            ## Transit
+            *Configure transport integration to show next departures here.*
